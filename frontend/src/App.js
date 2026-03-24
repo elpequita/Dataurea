@@ -38,6 +38,7 @@ const translations = {
         { icon: "📊", title: "Análisis de Datos", desc: "Transformamos datos complejos en información útil para la toma de decisiones estratégicas." },
         { icon: "⚙️", title: "Automatización de Procesos", desc: "Implementamos flujos de trabajo inteligentes para optimizar tus operaciones." },
         { icon: "🧭", title: "Consultoría Estratégica", desc: "Definimos e implementamos estrategias basadas en datos para tu crecimiento." },
+        { icon: "🍽️", title: "Sitios Web para Restaurantes", desc: "Creamos tu presencia digital desde cero: sitio web profesional, menú en línea, integración con plataformas de pedidos y más. Todo desde $500." },
       ],
     },
     about: {
@@ -63,7 +64,22 @@ const translations = {
         { icon: "🏦", name: "Finanzas y Banca" },
         { icon: "🏗️", name: "Construcción e Ingeniería" },
         { icon: "📱", name: "Tecnología y Startups" },
+        { icon: "🍽️", name: "Restaurantes y Comida" },
       ],
+    },
+    restaurants: {
+      badge: "Nuevo Servicio",
+      title: "¿Tu restaurante no tiene",
+      titleHighlight: "sitio web?",
+      subtitle: "Nosotros lo creamos por ti — rápido, profesional y asequible.",
+      description: "Miles de restaurantes en Puerto Rico pierden clientes todos los días porque no tienen presencia en línea. Datáurea te ayuda a cambiar eso: creamos tu sitio web desde cero, incluyendo menú digital, formulario de reservas, integración con UberEats / DoorDash, y más.",
+      features: [
+        { icon: "🌐", title: "Sitio web profesional", desc: "Diseño moderno, móvil y rápido. Listo en días, no semanas." },
+        { icon: "📋", title: "Menú digital", desc: "Tu menú actualizable en línea, sin necesidad de imprimir tarjetas." },
+        { icon: "📦", title: "Integración de pedidos", desc: "Conectamos tu sitio con UberEats, DoorDash o tu propio sistema." },
+        { icon: "💰", title: "Desde $500", desc: "Sin costos exagerados. Precio justo para negocios locales de PR." },
+      ],
+      cta: "Quiero mi sitio web",
     },
     testimonials: {
       title: "Qué Dicen Nuestros Clientes",
@@ -144,6 +160,7 @@ const translations = {
         { icon: "📊", title: "Data Analysis", desc: "Transforming raw data into actionable insights for better decision-making." },
         { icon: "⚙️", title: "Process Automation", desc: "We build intelligent workflows to optimize daily operations." },
         { icon: "🧭", title: "Strategic Consulting", desc: "Helping you define and implement a data-driven roadmap for growth." },
+        { icon: "🍽️", title: "Restaurant Websites", desc: "We build your digital presence from scratch: professional website, online menu, ordering platform integration, and more. Starting at $500." },
       ],
     },
     about: {
@@ -169,7 +186,22 @@ const translations = {
         { icon: "🏦", name: "Finance & Banking" },
         { icon: "🏗️", name: "Construction & Engineering" },
         { icon: "📱", name: "Technology & Startups" },
+        { icon: "🍽️", name: "Restaurants & Food" },
       ],
+    },
+    restaurants: {
+      badge: "New Service",
+      title: "Does your restaurant have",
+      titleHighlight: "a website?",
+      subtitle: "We'll build one for you — fast, professional, and affordable.",
+      description: "Thousands of restaurants in Puerto Rico lose customers every day because they don't have an online presence. Datáurea helps you change that: we build your website from scratch, including a digital menu, reservation form, UberEats / DoorDash integration, and more.",
+      features: [
+        { icon: "🌐", title: "Professional website", desc: "Modern, mobile-friendly design. Ready in days, not weeks." },
+        { icon: "📋", title: "Digital menu", desc: "An updatable online menu — no printing required." },
+        { icon: "📦", title: "Ordering integration", desc: "We connect your site to UberEats, DoorDash, or your own system." },
+        { icon: "💰", title: "Starting at $500", desc: "Fair pricing for local Puerto Rico businesses. No hidden fees." },
+      ],
+      cta: "Get my website",
     },
     testimonials: {
       title: "What Clients Say",
@@ -463,6 +495,68 @@ function App() {
                 <p className="font-semibold text-gray-700">{ind.name}</p>
               </motion.div>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ================= RESTAURANT SECTION ================= */}
+      <section id="restaurants" className="py-24 bg-white">
+        <div className="max-w-7xl mx-auto px-6">
+          <div className="text-center mb-12">
+            <span className="inline-block bg-golden-100 text-golden-700 px-4 py-2 rounded-full text-sm font-semibold mb-4">
+              {t.restaurants.badge}
+            </span>
+            <h2 className="text-4xl font-bold text-gray-900 mb-4">
+              {t.restaurants.title}{" "}
+              <span className="text-golden-600">{t.restaurants.titleHighlight}</span>
+            </h2>
+            <p className="text-xl text-gray-500 mb-2">{t.restaurants.subtitle}</p>
+          </div>
+
+          <div className="grid lg:grid-cols-2 gap-12 items-center">
+            {/* Left: description + features */}
+            <motion.div
+              initial={{ opacity: 0, x: -40 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.7 }}
+              viewport={{ once: true }}
+            >
+              <p className="text-lg text-gray-600 mb-8">{t.restaurants.description}</p>
+              <div className="grid grid-cols-2 gap-6">
+                {t.restaurants.features.map((f, i) => (
+                  <motion.div
+                    key={i}
+                    whileHover={{ scale: 1.03 }}
+                    className="bg-gray-50 rounded-xl p-5 border border-gray-100 shadow-sm"
+                  >
+                    <div className="text-3xl mb-2">{f.icon}</div>
+                    <h4 className="font-bold text-gray-800 mb-1">{f.title}</h4>
+                    <p className="text-sm text-gray-500">{f.desc}</p>
+                  </motion.div>
+                ))}
+              </div>
+              <motion.button
+                whileHover={{ scale: 1.05 }}
+                onClick={() => scrollToSection("contact")}
+                className="mt-8 bg-golden-600 text-white px-8 py-3 rounded-lg font-semibold hover:bg-golden-700 transition shadow-lg"
+              >
+                {t.restaurants.cta}
+              </motion.button>
+            </motion.div>
+
+            {/* Right: image */}
+            <motion.div
+              initial={{ opacity: 0, x: 40 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.7 }}
+              viewport={{ once: true }}
+            >
+              <img
+                src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=800"
+                alt="Restaurant"
+                className="rounded-2xl shadow-2xl border border-gray-100 w-full object-cover"
+              />
+            </motion.div>
           </div>
         </div>
       </section>
