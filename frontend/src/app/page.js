@@ -6,7 +6,7 @@ import CountUp from "react-countup";
 import { useRouter } from "next/navigation";
 
 // TODO: replace with the real SaludPR production URL
-const SALUDPR_URL = "#";
+const SALUDPR_URL = "https://saludpr.dataurea.com";
 
 /* =========================================================
    TRANSLATIONS (Spanish + English)
