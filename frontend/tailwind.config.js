@@ -1,12 +1,25 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: [
-    "./src/**/*.{js,jsx,ts,tsx}",
-    "./public/index.html"
+    "./src/**/*.{js,jsx}"
   ],
   theme: {
     extend: {
       colors: {
+        // Brand indigo — primary interactive color, anchored at 700 (#2d2e82,
+        // the same indigo the theme-color meta always used).
+        brand: {
+          50: '#EEEFF9',
+          100: '#D8DAF1',
+          200: '#B1B5E3',
+          300: '#8A90D5',
+          400: '#636BC7',
+          500: '#4750AF',
+          600: '#3A3F99',
+          700: '#2D2E82',
+          800: '#23246B',
+          900: '#1A1B54',
+        },
         golden: {
           50: '#FEF9E7',
           100: '#FDF2C4',

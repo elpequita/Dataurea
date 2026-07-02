@@ -1,9 +1,12 @@
+"use client";
+
 import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import CountUp from "react-countup";
-import "./App.css";
-import { Routes, Route, useNavigate } from "react-router-dom";
-import ThankYou from "./ThankYou";
+import { useRouter } from "next/navigation";
+
+// TODO: replace with the real SaludPR production URL
+const SALUDPR_URL = "#";
 
 /* =========================================================
    TRANSLATIONS (Spanish + English)
@@ -16,6 +19,7 @@ const translations = {
       services: "Servicios",
       about: "Nosotros",
       industries: "Industrias",
+      projects: "Proyectos",
       testimonials: "Testimonios",
       process: "Cómo Trabajamos",
       contact: "Contacto",
@@ -38,12 +42,11 @@ const translations = {
         { icon: "📊", title: "Análisis de Datos", desc: "Transformamos datos complejos en información útil para la toma de decisiones estratégicas." },
         { icon: "⚙️", title: "Automatización de Procesos", desc: "Implementamos flujos de trabajo inteligentes para optimizar tus operaciones." },
         { icon: "🧭", title: "Consultoría Estratégica", desc: "Definimos e implementamos estrategias basadas en datos para tu crecimiento." },
-        { icon: "🍽️", title: "Sitios Web para Restaurantes", desc: "Creamos tu presencia digital desde cero: sitio web profesional, menú en línea y diseño moderno que atrae clientes. Todo desde $500." },
       ],
     },
     about: {
       title: "Sobre",
-      titleHighlight: "Datáurea",
+      titleHighlight: "Dataúrea",
       description1:
         "Somos una empresa puertorriqueña especializada en Business Intelligence y análisis de datos.",
       description2:
@@ -51,7 +54,7 @@ const translations = {
       stats: [
         { number: 50, suffix: "+", label: "Proyectos Completados" },
         { number: 95, suffix: "%", label: "Satisfacción del Cliente" },
-        { number: 24, suffix: "/7", label: "Soporte Técnico" },
+        { number: 100, suffix: "%", label: "Bilingüe ES/EN" },
         { number: 5, suffix: "+", label: "Años de Experiencia" },
       ],
       cta: "Conoce Más",
@@ -64,22 +67,27 @@ const translations = {
         { icon: "🏦", name: "Finanzas y Banca" },
         { icon: "🏗️", name: "Construcción e Ingeniería" },
         { icon: "📱", name: "Tecnología y Startups" },
-        { icon: "🍽️", name: "Restaurantes y Comida" },
       ],
     },
-    restaurants: {
-      badge: "Nuevo Servicio",
-      title: "¿Tu restaurante no tiene",
-      titleHighlight: "sitio web?",
-      subtitle: "Nosotros lo creamos por ti — rápido, profesional y asequible.",
-      description: "Miles de restaurantes en Puerto Rico pierden clientes todos los días porque no tienen presencia en línea. Datáurea te ayuda a cambiar eso: creamos tu sitio web desde cero, con diseño profesional, menú digital y una imagen que representa tu negocio.",
+    projects: {
+      badge: "Caso de Estudio",
+      title: "Proyecto Destacado:",
+      titleHighlight: "SaludPR",
+      description:
+        "SaludPR es un dashboard público de salud para Puerto Rico — gratuito y bilingüe — con datos de los 78 municipios y más de 900 barrios en mapas interactivos. Diseñado, construido y desplegado a producción por Dataúrea de principio a fin.",
       features: [
-        { icon: "🌐", title: "Sitio web profesional", desc: "Diseño moderno, móvil y rápido. Listo en días, no semanas." },
-        { icon: "📋", title: "Menú digital", desc: "Tu menú actualizable en línea, sin necesidad de imprimir tarjetas." },
-        { icon: "📸", title: "Galería y branding", desc: "Fotos, colores y estilo que reflejan la personalidad de tu restaurante." },
-        { icon: "💰", title: "Desde $500", desc: "Sin costos exagerados. Precio justo para negocios locales de PR." },
+        { icon: "🗺️", title: "Mapas interactivos", desc: "Exploración geográfica con detalle hasta el nivel de barrio." },
+        { icon: "⚙️", title: "Pipeline de datos automatizado", desc: "Integra fuentes públicas en una base de datos geoespacial." },
+        { icon: "🌐", title: "Bilingüe, abierto y gratuito", desc: "Acceso libre para investigadores, gobierno y comunidad." },
       ],
-      cta: "Quiero mi sitio web",
+      stats: [
+        { value: "52,000+", label: "Registros procesados" },
+        { value: "78", label: "Municipios cubiertos" },
+        { value: "939", label: "Barrios con datos" },
+        { value: "11", label: "Indicadores de salud" },
+      ],
+      cta1: "Ver el proyecto",
+      cta2: "Quiero algo así para mi organización",
     },
     testimonials: {
       title: "Qué Dicen Nuestros Clientes",
@@ -123,11 +131,11 @@ const translations = {
         phone: "Teléfono",
         message: "¿Cómo podemos ayudarte?",
         submit: "Enviar",
-        success: "¡Gracias! Tu mensaje fue enviado exitosamente.",
+        sending: "Enviando…",
       },
     },
     footer: {
-      tagline: "Datáurea — transformando datos en decisiones inteligentes para Puerto Rico.",
+      tagline: "Dataúrea — transformando datos en decisiones inteligentes para Puerto Rico.",
       copyright: "Todos los derechos reservados.",
     },
   },
@@ -138,6 +146,7 @@ const translations = {
       services: "Services",
       about: "About",
       industries: "Industries",
+      projects: "Projects",
       testimonials: "Testimonials",
       process: "How We Work",
       contact: "Contact",
@@ -160,12 +169,11 @@ const translations = {
         { icon: "📊", title: "Data Analysis", desc: "Transforming raw data into actionable insights for better decision-making." },
         { icon: "⚙️", title: "Process Automation", desc: "We build intelligent workflows to optimize daily operations." },
         { icon: "🧭", title: "Strategic Consulting", desc: "Helping you define and implement a data-driven roadmap for growth." },
-        { icon: "🍽️", title: "Restaurant Websites", desc: "We build your digital presence from scratch: professional website, online menu, and modern design that attracts customers. Starting at $500." },
       ],
     },
     about: {
       title: "About",
-      titleHighlight: "Datáurea",
+      titleHighlight: "Dataúrea",
       description1:
         "We are a Puerto Rican Business Intelligence firm combining technical expertise and strategic vision.",
       description2:
@@ -173,7 +181,7 @@ const translations = {
       stats: [
         { number: 50, suffix: "+", label: "Projects Completed" },
         { number: 95, suffix: "%", label: "Client Satisfaction" },
-        { number: 24, suffix: "/7", label: "Technical Support" },
+        { number: 100, suffix: "%", label: "Bilingual ES/EN" },
         { number: 5, suffix: "+", label: "Years Experience" },
       ],
       cta: "Learn More",
@@ -186,22 +194,27 @@ const translations = {
         { icon: "🏦", name: "Finance & Banking" },
         { icon: "🏗️", name: "Construction & Engineering" },
         { icon: "📱", name: "Technology & Startups" },
-        { icon: "🍽️", name: "Restaurants & Food" },
       ],
     },
-    restaurants: {
-      badge: "New Service",
-      title: "Does your restaurant have",
-      titleHighlight: "a website?",
-      subtitle: "We'll build one for you — fast, professional, and affordable.",
-      description: "Thousands of restaurants in Puerto Rico lose customers every day because they don't have an online presence. Datáurea helps you change that: we build your website from scratch with professional design, a digital menu, and a brand image that represents your business.",
+    projects: {
+      badge: "Case Study",
+      title: "Featured Project:",
+      titleHighlight: "SaludPR",
+      description:
+        "SaludPR is a free, bilingual public health dashboard for Puerto Rico with data across all 78 municipalities and 900+ barrios on interactive maps — designed, built, and deployed to production by Dataúrea end to end.",
       features: [
-        { icon: "🌐", title: "Professional website", desc: "Modern, mobile-friendly design. Ready in days, not weeks." },
-        { icon: "📋", title: "Digital menu", desc: "An updatable online menu — no printing required." },
-        { icon: "📸", title: "Gallery & branding", desc: "Photos, colors and style that reflect your restaurant's personality." },
-        { icon: "💰", title: "Starting at $500", desc: "Fair pricing for local Puerto Rico businesses. No hidden fees." },
+        { icon: "🗺️", title: "Interactive maps", desc: "Geographic exploration with barrio-level drilldown." },
+        { icon: "⚙️", title: "Automated data pipeline", desc: "Integrates public sources into a geospatial database." },
+        { icon: "🌐", title: "Bilingual, open and free", desc: "Freely accessible to researchers, government, and the community." },
       ],
-      cta: "Get my website",
+      stats: [
+        { value: "52,000+", label: "Records processed" },
+        { value: "78", label: "Municipalities covered" },
+        { value: "939", label: "Barrios with data" },
+        { value: "11", label: "Health indicators" },
+      ],
+      cta1: "View the project",
+      cta2: "I want something like this for my organization",
     },
     testimonials: {
       title: "What Clients Say",
@@ -236,29 +249,31 @@ const translations = {
         phone: "Phone",
         message: "How can we help you?",
         submit: "Send Request",
-        success: "Thank you! Your message was sent successfully.",
+        sending: "Sending…",
       },
     },
     footer: {
-      tagline: "Datáurea — empowering business decisions with intelligence and precision.",
+      tagline: "Dataúrea — empowering business decisions with intelligence and precision.",
       copyright: "All rights reserved.",
     },
   },
 };
 
 /* =========================================================
-   MAIN APP COMPONENT
+   MAIN PAGE COMPONENT
    ========================================================= */
 
-function App() {
-  // 🌐 Language toggle with persistence (localStorage can throw in private browsing)
-  const [language, setLanguage] = useState(() => {
+export default function Home() {
+  // 🌐 Spanish is the prerendered default; the stored preference is applied
+  // after mount (reading localStorage during render breaks SSR/prerendering).
+  const [language, setLanguage] = useState("es");
+
+  useEffect(() => {
     try {
-      return localStorage.getItem("lang") || "es";
-    } catch {
-      return "es";
-    }
-  });
+      const stored = localStorage.getItem("lang");
+      if (stored === "en" || stored === "es") setLanguage(stored);
+    } catch {}
+  }, []);
 
   useEffect(() => {
     try {
@@ -268,84 +283,93 @@ function App() {
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const navigate = useNavigate();
+  const router = useRouter();
 
   const t = translations[language];
 
-   const scrollToSection = (id) => {
+  const scrollToSection = (id) => {
     const section = document.getElementById(id);
     if (section) section.scrollIntoView({ behavior: "smooth" });
   };
 
   return (
-    <Routes>
+    <div className="App font-sans scroll-smooth">
+      {/* ================= NAVBAR ================= */}
+      <nav className="fixed top-0 left-0 right-0 bg-white/80 backdrop-blur-lg border-b border-gray-200 z-50">
+        <div className="max-w-7xl mx-auto flex justify-between items-center px-6 py-3">
+          <span className="text-2xl font-bold text-brand-700">DATAÚREA</span>
 
-    <Route
-      path="/"
-      element={
-        <div className="App font-sans scroll-smooth">
-          {/* ================= NAVBAR ================= */}
-          <nav className="fixed top-0 left-0 right-0 bg-white/80 backdrop-blur-lg border-b border-gray-200 z-50">
-            <div className="max-w-7xl mx-auto flex justify-between items-center px-6 py-3">
-              <span className="text-2xl font-bold text-golden-600">DATÁUREA</span>
+          {/* Desktop Menu */}
+          <div className="hidden md:flex items-center space-x-6">
+            {Object.entries(t.nav).map(([key, label]) => (
+              <button
+                key={key}
+                onClick={() => scrollToSection(key)}
+                className="hover:text-brand-700 font-medium transition-colors"
+              >
+                {label}
+              </button>
+            ))}
+            <button
+              onClick={() => setLanguage(language === "es" ? "en" : "es")}
+              className="px-3 py-1 border border-gray-300 rounded-lg text-sm hover:border-brand-500 transition-colors"
+            >
+              {language === "es" ? "EN" : "ES"}
+            </button>
+          </div>
 
-              {/* Desktop Menu */}
-              <div className="hidden md:flex items-center space-x-6">
-                {Object.entries(t.nav).map(([key, label]) => (
-                  <button
-                    key={key}
-                    onClick={() => scrollToSection(key)}
-                    className="hover:text-golden-600 font-medium transition-colors"
-                  >
-                    {label}
-                  </button>
-                ))}
-                <button
-                  onClick={() => setLanguage(language === "es" ? "en" : "es")}
-                  className="px-3 py-1 border border-gray-300 rounded-lg text-sm hover:border-golden-500 transition"
-                >
-                  {language === "es" ? "EN" : "ES"}
-                </button>
-              </div>
+          {/* Mobile Toggle */}
+          <div className="md:hidden flex items-center gap-3">
+            <button
+              onClick={() => setLanguage(language === "es" ? "en" : "es")}
+              className="px-3 py-1 border border-gray-300 rounded-lg text-sm hover:border-brand-500 transition-colors"
+            >
+              {language === "es" ? "EN" : "ES"}
+            </button>
+            <button
+              aria-label="Menu"
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen(!menuOpen)}
+              className="relative h-8 w-8 text-gray-700 hover:text-brand-700 transition-colors"
+            >
+              {/* Hamburger that animates into an X */}
+              <span
+                className={`absolute left-1 right-1 top-2 h-0.5 bg-current transition-transform duration-300 ${
+                  menuOpen ? "translate-y-2 rotate-45" : ""
+                }`}
+              />
+              <span
+                className={`absolute left-1 right-1 top-4 h-0.5 bg-current transition-opacity duration-300 ${
+                  menuOpen ? "opacity-0" : "opacity-100"
+                }`}
+              />
+              <span
+                className={`absolute left-1 right-1 top-6 h-0.5 bg-current transition-transform duration-300 ${
+                  menuOpen ? "-translate-y-2 -rotate-45" : ""
+                }`}
+              />
+            </button>
+          </div>
+        </div>
 
-              {/* Mobile Toggle */}
-              <div className="md:hidden flex items-center gap-3">
-                <button
-                  onClick={() => setLanguage(language === "es" ? "en" : "es")}
-                  className="px-3 py-1 border border-gray-300 rounded-lg text-sm hover:border-golden-500 transition"
-                >
-                  {language === "es" ? "EN" : "ES"}
-                </button>
-                <button
-                  aria-label="Menu"
-                  aria-expanded={menuOpen}
-                  onClick={() => setMenuOpen(!menuOpen)}
-                  className="p-1 text-2xl leading-none text-gray-700 hover:text-golden-600 transition-colors"
-                >
-                  {menuOpen ? "✕" : "☰"}
-                </button>
-              </div>
-            </div>
-
-            {/* Mobile Menu */}
-            {menuOpen && (
-              <div className="md:hidden bg-white/95 backdrop-blur-lg border-t border-gray-200 px-6 py-4 flex flex-col space-y-3">
-                {Object.entries(t.nav).map(([key, label]) => (
-                  <button
-                    key={key}
-                    onClick={() => {
-                      setMenuOpen(false);
-                      scrollToSection(key);
-                    }}
-                    className="text-left py-1 font-medium hover:text-golden-600 transition-colors"
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-            )}
-          </nav>
-
+        {/* Mobile Menu */}
+        {menuOpen && (
+          <div className="md:hidden bg-white/95 backdrop-blur-lg border-t border-gray-200 px-6 py-4 flex flex-col space-y-3">
+            {Object.entries(t.nav).map(([key, label]) => (
+              <button
+                key={key}
+                onClick={() => {
+                  setMenuOpen(false);
+                  scrollToSection(key);
+                }}
+                className="text-left py-1 font-medium hover:text-brand-700 transition-colors"
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
+      </nav>
 
       {/* ================= HERO SECTION ================= */}
       <section
@@ -359,7 +383,7 @@ function App() {
             transition={{ duration: 0.8 }}
             className="space-y-6"
           >
-            <div className="inline-block bg-golden-100 text-golden-700 px-4 py-2 rounded-full text-sm font-semibold">
+            <div className="inline-block bg-brand-50 text-brand-700 px-4 py-2 rounded-full text-sm font-semibold">
               {t.hero.badge}
             </div>
             <h1 className="text-5xl md:text-6xl font-bold text-gray-900 leading-tight">
@@ -374,14 +398,14 @@ function App() {
               <motion.button
                 whileHover={{ scale: 1.05 }}
                 onClick={() => scrollToSection("contact")}
-                className="bg-golden-600 hover:bg-golden-700 text-white px-8 py-3 rounded-lg font-semibold shadow-lg transition"
+                className="bg-brand-700 hover:bg-brand-800 text-white px-8 py-3 rounded-lg font-semibold shadow-lg transition-colors"
               >
                 {t.hero.cta1}
               </motion.button>
               <motion.button
                 whileHover={{ scale: 1.05 }}
                 onClick={() => scrollToSection("services")}
-                className="border border-golden-600 text-golden-600 px-8 py-3 rounded-lg font-semibold hover:bg-golden-50 transition"
+                className="border border-brand-700 text-brand-700 px-8 py-3 rounded-lg font-semibold hover:bg-brand-50 transition-colors"
               >
                 {t.hero.cta2}
               </motion.button>
@@ -420,10 +444,10 @@ function App() {
                 whileInView={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: i * 0.2 }}
                 viewport={{ once: true }}
-                className="bg-white shadow-lg rounded-xl p-8 border border-gray-100 hover:shadow-2xl transition transform hover:-translate-y-2"
+                className="bg-white shadow-lg rounded-xl p-8 border border-gray-100 hover:shadow-2xl transition-shadow transform hover:-translate-y-2"
               >
                 <div className="text-5xl mb-4">{service.icon}</div>
-                <h3 className="text-xl font-bold text-golden-600 mb-2">
+                <h3 className="text-xl font-bold text-brand-700 mb-2">
                   {service.title}
                 </h3>
                 <p className="text-gray-600">{service.desc}</p>
@@ -432,6 +456,7 @@ function App() {
           </div>
         </div>
       </section>
+
       {/* ================= ABOUT SECTION ================= */}
       <section id="about" className="py-24 bg-white">
         <div className="max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-12 items-center">
@@ -464,7 +489,7 @@ function App() {
                   className="text-center"
                 >
                   <div className="text-4xl font-bold text-golden-600 mb-2">
-                    <CountUp end={stat.number} duration={2} />{stat.suffix}
+                    <CountUp end={stat.number} duration={2} enableScrollSpy scrollSpyOnce />{stat.suffix}
                   </div>
                   <div className="text-gray-600">{stat.label}</div>
                 </motion.div>
@@ -474,7 +499,7 @@ function App() {
             <motion.button
               whileHover={{ scale: 1.05 }}
               onClick={() => scrollToSection("contact")}
-              className="bg-golden-600 text-white px-8 py-3 rounded-lg font-semibold hover:bg-golden-700 transition"
+              className="bg-brand-700 text-white px-8 py-3 rounded-lg font-semibold hover:bg-brand-800 transition-colors"
             >
               {t.about.cta}
             </motion.button>
@@ -493,7 +518,7 @@ function App() {
                 alt="Team Collaboration"
                 className="rounded-2xl shadow-2xl border border-gray-100"
               />
-              <div className="absolute -bottom-6 -right-6 bg-golden-600 text-white p-6 rounded-2xl shadow-lg">
+              <div className="absolute -bottom-6 -right-6 bg-brand-700 text-white p-6 rounded-2xl shadow-lg">
                 <div className="text-2xl font-bold mb-1">
                   {t.about.stats[0].number}
                   {t.about.stats[0].suffix}
@@ -527,7 +552,7 @@ function App() {
               <motion.div
                 key={i}
                 whileHover={{ scale: 1.05 }}
-                className="bg-white shadow-md p-8 rounded-xl border border-gray-100 hover:shadow-lg transition"
+                className="bg-white shadow-md p-8 rounded-xl border border-gray-100 hover:shadow-lg transition-shadow"
               >
                 <div className="text-5xl mb-3">{ind.icon}</div>
                 <p className="font-semibold text-gray-700">{ind.name}</p>
@@ -537,63 +562,87 @@ function App() {
         </div>
       </section>
 
-      {/* ================= RESTAURANT SECTION ================= */}
-      <section id="restaurants" className="py-24 bg-white">
+      {/* ================= PROJECTS / CASE STUDY SECTION ================= */}
+      <section id="projects" className="py-24 bg-white">
         <div className="max-w-7xl mx-auto px-6">
           <div className="text-center mb-12">
-            <span className="inline-block bg-golden-100 text-golden-700 px-4 py-2 rounded-full text-sm font-semibold mb-4">
-              {t.restaurants.badge}
+            <span className="inline-block bg-brand-50 text-brand-700 px-4 py-2 rounded-full text-sm font-semibold mb-4">
+              {t.projects.badge}
             </span>
             <h2 className="text-4xl font-bold text-gray-900 mb-4">
-              {t.restaurants.title}{" "}
-              <span className="text-golden-600">{t.restaurants.titleHighlight}</span>
+              {t.projects.title}{" "}
+              <span className="text-golden-600">{t.projects.titleHighlight}</span>
             </h2>
-            <p className="text-xl text-gray-500 mb-2">{t.restaurants.subtitle}</p>
           </div>
 
           <div className="grid lg:grid-cols-2 gap-12 items-center">
-            {/* Left: description + features */}
+            {/* Left: description + features + CTAs */}
             <motion.div
               initial={{ opacity: 0, x: -40 }}
               whileInView={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.7 }}
               viewport={{ once: true }}
             >
-              <p className="text-lg text-gray-600 mb-8">{t.restaurants.description}</p>
-              <div className="grid grid-cols-2 gap-6">
-                {t.restaurants.features.map((f, i) => (
+              <p className="text-lg text-gray-600 mb-8">{t.projects.description}</p>
+              <div className="space-y-5 mb-8">
+                {t.projects.features.map((f, i) => (
                   <motion.div
                     key={i}
-                    whileHover={{ scale: 1.03 }}
-                    className="bg-gray-50 rounded-xl p-5 border border-gray-100 shadow-sm"
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.4, delay: i * 0.15 }}
+                    viewport={{ once: true }}
+                    className="flex items-start gap-4"
                   >
-                    <div className="text-3xl mb-2">{f.icon}</div>
-                    <h4 className="font-bold text-gray-800 mb-1">{f.title}</h4>
-                    <p className="text-sm text-gray-500">{f.desc}</p>
+                    <div className="text-3xl">{f.icon}</div>
+                    <div>
+                      <h4 className="font-bold text-brand-700 mb-1">{f.title}</h4>
+                      <p className="text-sm text-gray-500">{f.desc}</p>
+                    </div>
                   </motion.div>
                 ))}
               </div>
-              <motion.button
-                whileHover={{ scale: 1.05 }}
-                onClick={() => scrollToSection("contact")}
-                className="mt-8 bg-golden-600 text-white px-8 py-3 rounded-lg font-semibold hover:bg-golden-700 transition shadow-lg"
-              >
-                {t.restaurants.cta}
-              </motion.button>
+              <div className="flex flex-wrap gap-4">
+                <motion.a
+                  whileHover={{ scale: 1.05 }}
+                  href={SALUDPR_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="bg-brand-700 hover:bg-brand-800 text-white px-8 py-3 rounded-lg font-semibold shadow-lg transition-colors"
+                >
+                  {t.projects.cta1}
+                </motion.a>
+                <motion.button
+                  whileHover={{ scale: 1.05 }}
+                  onClick={() => scrollToSection("contact")}
+                  className="border border-brand-700 text-brand-700 px-8 py-3 rounded-lg font-semibold hover:bg-brand-50 transition-colors"
+                >
+                  {t.projects.cta2}
+                </motion.button>
+              </div>
             </motion.div>
 
-            {/* Right: image */}
+            {/* Right: stat cards */}
             <motion.div
               initial={{ opacity: 0, x: 40 }}
               whileInView={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.7 }}
               viewport={{ once: true }}
+              className="grid grid-cols-2 gap-6"
             >
-              <img
-                src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=800"
-                alt="Restaurant"
-                className="rounded-2xl shadow-2xl border border-gray-100 w-full object-cover"
-              />
+              {t.projects.stats.map((s, i) => (
+                <motion.div
+                  key={i}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.4, delay: i * 0.15 }}
+                  viewport={{ once: true }}
+                  className="bg-gradient-to-br from-brand-700 to-brand-900 text-white rounded-2xl p-8 shadow-lg text-center"
+                >
+                  <div className="text-3xl font-bold mb-2">{s.value}</div>
+                  <div className="text-sm opacity-90">{s.label}</div>
+                </motion.div>
+              ))}
             </motion.div>
           </div>
         </div>
@@ -619,7 +668,7 @@ function App() {
                 className="bg-gray-50 p-8 rounded-xl shadow border border-gray-100"
               >
                 <p className="italic text-gray-600 mb-4">“{ts.text}”</p>
-                <p className="font-semibold text-golden-600">{ts.author}</p>
+                <p className="font-semibold text-brand-700">{ts.author}</p>
               </motion.div>
             ))}
           </div>
@@ -629,7 +678,7 @@ function App() {
       {/* ================= PROCESS SECTION ================= */}
       <section
         id="process"
-        className="py-24 bg-gradient-to-br from-white via-gray-50 to-golden-50"
+        className="py-24 bg-gradient-to-br from-white via-gray-50 to-brand-50"
       >
         <div className="max-w-7xl mx-auto px-6 text-center">
           <h2 className="text-4xl font-bold text-gray-900 mb-4">
@@ -647,7 +696,7 @@ function App() {
                 <div className="text-3xl text-golden-600 font-bold mb-2">
                   {i + 1}
                 </div>
-                <h3 className="text-xl font-semibold text-golden-600 mb-2">
+                <h3 className="text-xl font-semibold text-brand-700 mb-2">
                   {step.title}
                 </h3>
                 <p className="text-gray-600">{step.desc}</p>
@@ -656,10 +705,11 @@ function App() {
           </div>
         </div>
       </section>
+
       {/* ================= CONTACT SECTION ================= */}
       <section
         id="contact"
-        className="py-24 bg-gradient-to-br from-white via-gray-50 to-golden-50"
+        className="py-24 bg-gradient-to-br from-white via-gray-50 to-brand-50"
       >
         <div className="max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-12 items-start">
           {/* ===== Left: Info ===== */}
@@ -678,7 +728,7 @@ function App() {
             <div className="space-y-4 text-gray-700">
               <div className="flex items-center gap-3">
                 <svg
-                  className="w-6 h-6 text-golden-600"
+                  className="w-6 h-6 text-brand-700"
                   fill="none"
                   stroke="currentColor"
                   strokeWidth="2"
@@ -700,7 +750,7 @@ function App() {
 
               <div className="flex items-center gap-3">
                 <svg
-                  className="w-6 h-6 text-golden-600"
+                  className="w-6 h-6 text-brand-700"
                   fill="none"
                   stroke="currentColor"
                   strokeWidth="2"
@@ -717,7 +767,7 @@ function App() {
 
               <div className="flex items-center gap-3">
                 <svg
-                  className="w-6 h-6 text-golden-600"
+                  className="w-6 h-6 text-brand-700"
                   fill="none"
                   stroke="currentColor"
                   strokeWidth="2"
@@ -745,83 +795,79 @@ function App() {
             <h3 className="text-2xl font-semibold text-gray-900 mb-6">
               {t.contact.form.title}
             </h3>
-<form
-  onSubmit={async (e) => {
-  e.preventDefault();
-  if (submitting) return; // guard against double submits (duplicate emails)
-  const formData = new FormData(e.target);
-  const payload = Object.fromEntries(formData.entries());
-  setSubmitting(true);
-  try {
-    const res = await fetch("https://formspree.io/f/mblpvwze", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-    if (res.ok) {
-      navigate("/thank-you");
-    } else {
-      alert("There was an issue sending your message. Please try again.");
-    }
-  } catch (err) {
-    console.error("Form submission error:", err);
-    alert("Unable to send the form. Please check your connection.");
-  } finally {
-    setSubmitting(false);
-  }
-}}
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                if (submitting) return; // guard against double submits (duplicate emails)
+                const formData = new FormData(e.target);
+                const payload = Object.fromEntries(formData.entries());
+                setSubmitting(true);
+                try {
+                  const res = await fetch("https://formspree.io/f/mblpvwze", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload),
+                  });
+                  if (res.ok) {
+                    router.push("/thank-you");
+                  } else {
+                    alert("There was an issue sending your message. Please try again.");
+                  }
+                } catch (err) {
+                  console.error("Form submission error:", err);
+                  alert("Unable to send the form. Please check your connection.");
+                } finally {
+                  setSubmitting(false);
+                }
+              }}
+              className="space-y-4"
+            >
+              <div className="grid md:grid-cols-2 gap-4">
+                <input
+                  type="text"
+                  name="name"
+                  placeholder={t.contact.form.name}
+                  required
+                  className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 outline-none"
+                />
+                <input
+                  type="email"
+                  name="email"
+                  placeholder={t.contact.form.email}
+                  required
+                  className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 outline-none"
+                />
+              </div>
+              <input
+                type="text"
+                name="company"
+                placeholder={t.contact.form.company}
+                className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 outline-none"
+              />
+              <input
+                type="text"
+                name="phone"
+                placeholder={t.contact.form.phone}
+                className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 outline-none"
+              />
+              <textarea
+                name="message"
+                rows="4"
+                placeholder={t.contact.form.message}
+                required
+                className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 outline-none resize-none"
+              ></textarea>
 
-  className="space-y-4"
->
-  <div className="grid md:grid-cols-2 gap-4">
-    <input
-      type="text"
-      name="name"
-      placeholder={t.contact.form.name}
-      required
-      className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:border-golden-500 focus:ring-1 focus:ring-golden-500 outline-none"
-    />
-    <input
-      type="email"
-      name="email"
-      placeholder={t.contact.form.email}
-      required
-      className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:border-golden-500 focus:ring-1 focus:ring-golden-500 outline-none"
-    />
-  </div>
-  <input
-    type="text"
-    name="company"
-    placeholder={t.contact.form.company}
-    className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:border-golden-500 focus:ring-1 focus:ring-golden-500 outline-none"
-  />
-  <input
-    type="text"
-    name="phone"
-    placeholder={t.contact.form.phone}
-    className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:border-golden-500 focus:ring-1 focus:ring-golden-500 outline-none"
-  />
-  <textarea
-    name="message"
-    rows="4"
-    placeholder={t.contact.form.message}
-    required
-    className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:border-golden-500 focus:ring-1 focus:ring-golden-500 outline-none resize-none"
-  ></textarea>
-
-  <motion.button
-    whileHover={{ scale: 1.03 }}
-    whileTap={{ scale: 0.97 }}
-    type="submit"
-    disabled={submitting}
-    className="w-full bg-golden-600 text-white py-3 rounded-lg font-semibold hover:bg-golden-700 transition disabled:opacity-60 disabled:cursor-not-allowed"
-  >
-    {submitting
-      ? language === "es" ? "Enviando…" : "Sending…"
-      : t.contact.form.submit}
-  </motion.button>
-</form>
-
+              <motion.button
+                whileHover={{ scale: 1.03 }}
+                whileTap={{ scale: 0.97 }}
+                type="submit"
+                disabled={submitting}
+                className="w-full bg-brand-700 text-white py-3 rounded-lg font-semibold hover:bg-brand-800 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+              >
+                {submitting ? t.contact.form.sending : t.contact.form.submit}
+              </motion.button>
+            </form>
           </motion.div>
         </div>
       </section>
@@ -829,7 +875,7 @@ function App() {
       {/* ================= FOOTER ================= */}
       <footer className="bg-gray-900 text-gray-200 py-12 mt-12">
         <div className="max-w-7xl mx-auto px-6 text-center space-y-4">
-          <h4 className="text-xl font-semibold text-golden-500">DATÁUREA</h4>
+          <h4 className="text-xl font-semibold text-golden-500">DATAÚREA</h4>
           <p className="text-gray-400 max-w-2xl mx-auto">{t.footer.tagline}</p>
           <div className="h-px bg-gray-700 w-24 mx-auto my-4"></div>
           <p className="text-sm text-gray-500">
@@ -837,12 +883,6 @@ function App() {
           </p>
         </div>
       </footer>
-        </div>
-      }
-    />
-    <Route path="/thank-you" element={<ThankYou />} />
-  </Routes>
-);
-
+    </div>
+  );
 }
-export default App;
