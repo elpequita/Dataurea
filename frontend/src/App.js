@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import CountUp from "react-countup";
 import "./App.css";
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, useNavigate } from "react-router-dom";
 import ThankYou from "./ThankYou";
 
 /* =========================================================
@@ -251,12 +251,24 @@ const translations = {
    ========================================================= */
 
 function App() {
-  // 🌐 Language toggle with persistence
-  const [language, setLanguage] = useState(() => localStorage.getItem("lang") || "es");
+  // 🌐 Language toggle with persistence (localStorage can throw in private browsing)
+  const [language, setLanguage] = useState(() => {
+    try {
+      return localStorage.getItem("lang") || "es";
+    } catch {
+      return "es";
+    }
+  });
 
   useEffect(() => {
-    localStorage.setItem("lang", language);
+    try {
+      localStorage.setItem("lang", language);
+    } catch {}
   }, [language]);
+
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const navigate = useNavigate();
 
   const t = translations[language];
 
@@ -297,15 +309,41 @@ function App() {
               </div>
 
               {/* Mobile Toggle */}
-              <div className="md:hidden">
+              <div className="md:hidden flex items-center gap-3">
                 <button
                   onClick={() => setLanguage(language === "es" ? "en" : "es")}
                   className="px-3 py-1 border border-gray-300 rounded-lg text-sm hover:border-golden-500 transition"
                 >
                   {language === "es" ? "EN" : "ES"}
                 </button>
+                <button
+                  aria-label="Menu"
+                  aria-expanded={menuOpen}
+                  onClick={() => setMenuOpen(!menuOpen)}
+                  className="p-1 text-2xl leading-none text-gray-700 hover:text-golden-600 transition-colors"
+                >
+                  {menuOpen ? "✕" : "☰"}
+                </button>
               </div>
             </div>
+
+            {/* Mobile Menu */}
+            {menuOpen && (
+              <div className="md:hidden bg-white/95 backdrop-blur-lg border-t border-gray-200 px-6 py-4 flex flex-col space-y-3">
+                {Object.entries(t.nav).map(([key, label]) => (
+                  <button
+                    key={key}
+                    onClick={() => {
+                      setMenuOpen(false);
+                      scrollToSection(key);
+                    }}
+                    className="text-left py-1 font-medium hover:text-golden-600 transition-colors"
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            )}
           </nav>
 
 
@@ -710,8 +748,10 @@ function App() {
 <form
   onSubmit={async (e) => {
   e.preventDefault();
+  if (submitting) return; // guard against double submits (duplicate emails)
   const formData = new FormData(e.target);
   const payload = Object.fromEntries(formData.entries());
+  setSubmitting(true);
   try {
     const res = await fetch("https://formspree.io/f/mblpvwze", {
       method: "POST",
@@ -719,13 +759,15 @@ function App() {
       body: JSON.stringify(payload),
     });
     if (res.ok) {
-      window.location.href = "/thank-you";
+      navigate("/thank-you");
     } else {
       alert("There was an issue sending your message. Please try again.");
     }
   } catch (err) {
     console.error("Form submission error:", err);
     alert("Unable to send the form. Please check your connection.");
+  } finally {
+    setSubmitting(false);
   }
 }}
 
@@ -771,17 +813,13 @@ function App() {
     whileHover={{ scale: 1.03 }}
     whileTap={{ scale: 0.97 }}
     type="submit"
-    className="w-full bg-golden-600 text-white py-3 rounded-lg font-semibold hover:bg-golden-700 transition"
+    disabled={submitting}
+    className="w-full bg-golden-600 text-white py-3 rounded-lg font-semibold hover:bg-golden-700 transition disabled:opacity-60 disabled:cursor-not-allowed"
   >
-    {t.contact.form.submit}
+    {submitting
+      ? language === "es" ? "Enviando…" : "Sending…"
+      : t.contact.form.submit}
   </motion.button>
-
-  <div
-    id="success-box"
-    className="hidden mt-4 p-4 bg-green-100 border border-green-300 text-green-700 rounded-lg text-center font-medium animate-fadeIn"
-  >
-    {t.contact.form.success}
-  </div>
 </form>
 
           </motion.div>

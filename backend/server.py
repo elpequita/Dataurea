@@ -55,9 +55,11 @@ async def get_status_checks():
 # Include the router in the main app
 app.include_router(api_router)
 
+# Wildcard origins must not be combined with credentials (browsers reject it,
+# and it would otherwise expose credentialed responses to any site).
 app.add_middleware(
     CORSMiddleware,
-    allow_credentials=True,
+    allow_credentials=False,
     allow_origins=["*"],
     allow_methods=["*"],
     allow_headers=["*"],
